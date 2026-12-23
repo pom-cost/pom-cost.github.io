@@ -6,7 +6,10 @@
   const toggle = document.getElementById('navToggle');
   const links = document.getElementById('navLinks');
 
+  if (!bar) return;
   addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 10), { passive: true });
+  // las crónicas solo tienen un enlace de vuelta: sin menú desplegable
+  if (!toggle || !links) return;
 
   // menú móvil
   const setOpen = (open) => {
