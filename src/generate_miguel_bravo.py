@@ -1,5 +1,5 @@
 """
-generate_miguel_bravo.py — Process Miguel Bravo school sensor files and generate miguel_plot.html
+generate_miguel_bravo.py — Process Miguel Bravo school sensor files into data/miguel_bravo.csv
 
 Run from the repo root:
     python src/generate_miguel_bravo.py
@@ -8,7 +8,7 @@ What it does:
     1. Copies files from data/raw/ whose names start with 'MB' or 'Colegio MB'
        into data/Miguel_Bravo/ (skips files already there)
     2. Processes them with the minimum-variance water temperature algorithm
-    3. Saves miguel_plot.html at the repo root
+    3. Saves the series to data/miguel_bravo.csv (read by src/build_web_data.py)
 """
 
 import sys
@@ -16,12 +16,7 @@ import glob
 import shutil
 import pathlib
 
-import numpy as np
 import pandas as pd
-import holoviews as hv
-from bokeh.models import HoverTool
-
-hv.extension('bokeh')
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from data_functions import get_data_from_temp_sensors
@@ -29,7 +24,7 @@ from data_functions import get_data_from_temp_sensors
 ROOT      = pathlib.Path(__file__).parent.parent
 RAW_DIR   = ROOT / 'data' / 'raw'
 MB_DIR    = ROOT / 'data' / 'Miguel_Bravo'
-OUT_HTML  = ROOT / 'miguel_plot.html'
+OUT_CSV   = ROOT / 'data' / 'miguel_bravo.csv'
 
 MB_PREFIXES = ('MB', 'Colegio MB', 'Miguel')
 
@@ -73,31 +68,6 @@ def process_mb_files():
     return all_data.sort_values('Date').reset_index(drop=True)
 
 
-def make_plot(df):
-    hover = HoverTool(tooltips=[
-        ('Date',        '@Date{%F}'),
-        ('Temperature', '@Temperature{0.1f} °C'),
-    ], formatters={'@Date': 'datetime'})
-
-    line = hv.Curve(
-        df, kdims=['Date'], vdims=['Temperature'], label='Temperature'
-    ).opts(color='blue', line_width=2)
-
-    scatter = hv.Scatter(
-        df, kdims=['Date'], vdims=['Temperature']
-    ).opts(
-        tools=[hover, 'pan', 'wheel_zoom', 'box_zoom', 'reset'],
-        color='blue', size=6, alpha=0.7,
-    )
-
-    return (line * scatter).opts(
-        title='Sea Temperature — Miguel Bravo School',
-        xlabel='Date', ylabel='Temperature [°C]',
-        show_grid=True,
-        responsive=True, height=200,
-    )
-
-
 def main():
     sync_mb_files()
     df = process_mb_files()
@@ -107,8 +77,8 @@ def main():
     print(f"  Date range : {df['Date'].min().date()} → {df['Date'].max().date()}")
     print(f"  Temp range : {df['Temperature'].min():.1f} – {df['Temperature'].max():.1f} °C")
 
-    hv.save(make_plot(df), OUT_HTML, backend='bokeh')
-    print(f"✓ Saved → {OUT_HTML}")
+    df[['Date', 'Temperature']].to_csv(OUT_CSV, index=False)
+    print(f"✓ Saved {len(df)} rows → {OUT_CSV}")
 
 
 if __name__ == '__main__':

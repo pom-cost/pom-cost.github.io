@@ -1,176 +1,158 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Poniendo Ojos al Mar</title>
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-
-    <!-- Leaflet -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-
-    <link rel="stylesheet" href="style.css"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Poniendo Ojos al Mar</title>
+  <meta name="description" content="Ciencia ciudadana para medir la temperatura del mar en la costa de Santander, comparada con los registros del Sardinero de 1970–78." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 17c4-3 8-3 13 0s9 3 13 0' fill='none' stroke='%230077b6' stroke-width='3' stroke-linecap='round'/><circle cx='16' cy='11' r='4' fill='%232c3e50'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
 
-    <!-- ═══════════════ NAVBAR ═══════════════ -->
-    <nav class="navbar" id="navbar">
-        <div class="navbar-inner">
-            <a class="navbar-brand" href="#">Poniendo Ojos al Mar</a>
-            <button class="navbar-toggle" id="navToggle" aria-label="Menú">&#9776;</button>
-            <ul class="navbar-links" id="navLinks">
-                <li><a href="#que-sabemos">¿Qué sabemos?</a></li>
-                <li><a href="#serie-temporal">Temperatura</a></li>
-                <li><a href="#cronicas">Crónicas</a></li>
-                <li><a href="#entidades">Entidades</a></li>
-                <li><a href="https://github.com/pom-cost/pom-cost.github.io/tree/main/data" target="_blank" rel="noopener">Datos</a></li>
-            </ul>
-        </div>
-    </nav>
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <header class="bar" id="navbar">
+    <div class="bar-inner">
+      <a class="brand" href="#">Poniendo Ojos al Mar</a>
+      <span class="where">Ciencia ciudadana · Santander</span>
+      <button class="bar-toggle" id="navToggle" aria-label="Menú" aria-expanded="false">&#9776;</button>
+      <nav class="bar-links" id="navLinks" aria-label="Secciones">
+        <a href="#que-sabemos">¿Qué sabemos?</a>
+        <a href="#serie-temporal">Temperatura</a>
+        <a href="#cronicas">Crónicas</a>
+        <a href="#entidades">Entidades</a>
+        <a href="https://github.com/pom-cost/pom-cost.github.io/tree/main/data" target="_blank" rel="noopener">Datos</a>
+      </nav>
+    </div>
+  </header>
 
-    <!-- ═══════════════ HERO ═══════════════ -->
-    <section class="hero" id="hero">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1 class="hero-title">Poniendo Ojos al Mar</h1>
-            <p class="hero-subtitle">
-                    Un proyecto de ciencia ciudadana para monitorear la temperatura del mar de Cantabria
-            </p>
-            <div class="stats-inner hero-stats">
-                <div class="stat-block">
-                    <div class="stat-value">19.2&thinsp;°C</div>
-                    <div class="stat-label">Última medición · 3 oct 2026</div>
-                </div>
-                <div class="stat-block">
-                    <div class="stat-value anomaly">+3.4&thinsp;°C</div>
-                    <div class="stat-label">Anomalía vs. 1970–78</div>
-                </div>
-                <div class="stat-block">
-                    <div class="stat-value">15.9&thinsp;°C</div>
-                    <div class="stat-label">Referencia histórica · october</div>
-                </div>
-                <div class="stat-block">
-                    <div class="stat-value">393</div>
-                    <div class="stat-label">Observaciones totales</div>
-                </div>
-            </div>
-            <a class="hero-scroll-btn" href="#mapa" aria-label="Ir al mapa">&#8595;</a>
-        </div>
-    </section>
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-sky">
+      <div class="hero-inner">
+        <h1 class="hero-title">Poniendo Ojos al Mar</h1>
+        <p class="hero-subtitle">Un proyecto de ciencia ciudadana para medir la temperatura del mar de Cantabria</p>
+      </div>
+    </div>
+    <div class="hero-sea">
+      <div class="hero-inner">
+        <p class="hero-words" id="heroWords">&nbsp;</p>
+      </div>
+    </div>
+  </section>
 
-    <!-- ═══════════════ MAP ═══════════════ -->
-    <section id="mapa" class="map-section">
-        <div id="map"></div>
-    </section>
+  <!-- ═══════════════ AHORA ═══════════════ -->
+  <section class="now" id="now" aria-label="Última medición"></section>
 
-    <!-- ═══════════════ QUÉ SABEMOS ═══════════════ -->
-    <section id="que-sabemos" class="content-section section-light">
-        <div class="container">
-            <h2 class="section-title">¿Qué sabemos?</h2>
+  <!-- ═══════════════ MAPA ═══════════════ -->
+  <section id="mapa" class="map-section">
+    <div id="map" aria-label="Mapa de las mediciones"></div>
+  </section>
 
-            <div class="cards-grid">
-                <div class="card">
-                    <div class="card-icon"></div>
-                    <h3>El océano y el cambio climático</h3>
-                    <p> Los océanos son una pieza clave para el clima y para la vida en la Tierra. Producen cerca del 50% del oxígeno de la atmósfera y absorben aproximadamente una cuarta parte del dióxido de carbono que emitimos con la actividad humana. Esa capacidad reguladora ayuda a frenar el aumento de la temperatura global: de hecho, más del 90% del exceso de calor asociado al cambio climático ha sido absorbido por el océano. Por eso, monitorear su estado es clave para entender y anticipar cómo seguirá desempeñando este papel regulador.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon"></div>
-                    <h3>La importancia de la ciencia ciudadana</h3>
-                    <p> Paradójicamente, la franja costera es también la zona con menos acceso a mediciones oceanográficas directas, como la temperatura. Los datos satelitales suelen ser más ruidosos cerca de la costa debido a interferencias terrestres, y los buques oceanográficos convencionales están pensados para trabajar en aguas profundas, pero son más limitados a la hora de medir en aguas someras. Por eso, la participación ciudadana es clave para llenar este vacío.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon"></div>
-                    <h3>¿Para qué sirven los datos?</h3>
-                    <p>Estos datos no solo permiten completar el monitoreo global del océano, sino también seguir el impacto local de eventos como las olas de calor marinas, identificar tendencias a largo plazo y comprender mejor cómo el cambio climático está afectando nuestras costas. En Santander, además, contamos con registros históricos desde los años 70 en la playa del Sardinero, de gran valor científico, que nos ayudarán a entender cómo está cambiando el estado del mar en comparación con el pasado.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+  <!-- ═══════════════ QUÉ SABEMOS ═══════════════ -->
+  <section id="que-sabemos" class="sec">
+    <div class="sec-head"><h2>¿Qué sabemos?</h2></div>
+    <div class="cols">
+      <article class="col">
+        <h3>El océano y el cambio climático</h3>
+        <p>Los océanos son una pieza clave para el clima y para la vida en la Tierra. Producen cerca del 50% del oxígeno de la atmósfera y absorben aproximadamente una cuarta parte del dióxido de carbono que emitimos con la actividad humana. Esa capacidad reguladora ayuda a frenar el aumento de la temperatura global: de hecho, más del 90% del exceso de calor asociado al cambio climático ha sido absorbido por el océano. Por eso, monitorear su estado es clave para entender y anticipar cómo seguirá desempeñando este papel regulador.</p>
+      </article>
+      <article class="col">
+        <h3>La importancia de la ciencia ciudadana</h3>
+        <p>Paradójicamente, la franja costera es también la zona con menos acceso a mediciones oceanográficas directas, como la temperatura. Los datos satelitales suelen ser más ruidosos cerca de la costa debido a interferencias terrestres, y los buques oceanográficos convencionales están pensados para trabajar en aguas profundas, pero son más limitados a la hora de medir en aguas someras. Por eso, la participación ciudadana es clave para llenar este vacío.</p>
+      </article>
+      <article class="col">
+        <h3>¿Para qué sirven los datos?</h3>
+        <p>Estos datos no solo permiten completar el monitoreo global del océano, sino también seguir el impacto local de eventos como las olas de calor marinas, identificar tendencias a largo plazo y comprender mejor cómo el cambio climático está afectando nuestras costas. En Santander, además, contamos con registros históricos desde los años 70 en la playa del Sardinero, de gran valor científico, que nos ayudarán a entender cómo está cambiando el estado del mar en comparación con el pasado.</p>
+      </article>
+    </div>
+  </section>
 
-    <!-- ═══════════════ SERIE TEMPORAL ═══════════════ -->
-    <section id="serie-temporal" class="content-section section-dark">
-        <div class="container">
-            <h2 class="section-title">Serie Temporal</h2>
-            <p class="section-lead">Temperaturas registradas durante las sesiones de surf a lo largo del tiempo, con tendencia suavizada.</p>
-            <div class="iframe-wrapper">
-                <iframe
-                    id="timeseriesIframe"
-                    src="plots/timeseries_plot.html"
-                    loading="lazy"
-                    allowfullscreen
-                    title="Serie temporal de temperatura">
-                </iframe>
-            </div>
-        </div>
-    </section>
+  <!-- ═══════════════ SERIE TEMPORAL ═══════════════ -->
+  <section id="serie-temporal" class="sec">
+    <div class="sec-head">
+      <h2>Serie temporal</h2>
+      <nav class="tabs" id="tsTabs" aria-label="Periodo">
+        <button data-months="6">6 meses</button>
+        <button data-months="12">1 año</button>
+        <button data-months="0" class="on">todo</button>
+      </nav>
+    </div>
+    <p class="lead">Temperaturas registradas durante las sesiones de surf a lo largo del tiempo, con la tendencia suavizada. La banda gris es el rango habitual en el Sardinero en 1970–78 para cada época del año.</p>
+    <div class="chart-title">
+      <span>Temperatura del agua</span><span class="u">°C</span>
+      <span class="lg">
+        <span><i class="dot-scale"></i>anomalía</span>
+        <span><i style="border-color:#0077b6"></i>tendencia</span>
+        <span><i class="band"></i>1970–78 P10–P90</span>
+      </span>
+    </div>
+    <div class="chart" id="chartTs"></div>
+  </section>
 
-    <!-- ═══════════════ CLIMATOLOGÍA ═══════════════ -->
-    <section id="climatologia" class="content-section section-light">
-        <div class="container">
-            <h2 class="section-title">Perspectiva Climatológica</h2>
-            <p class="section-lead">Comparativa de la temperatura actual respecto a los valores históricos de referencia de la playa el Sardinero (1970-1978).</p>
-            <div class="iframe-wrapper">
-                <iframe
-                    id="climatologicalIframe"
-                    src="plots/climatology_plot.html"
-                    allowfullscreen
-                    title="Perspectiva climatológica">
-                </iframe>
-            </div>
-        </div>
-    </section>
+  <!-- ═══════════════ CLIMATOLOGÍA ═══════════════ -->
+  <section id="climatologia" class="sec">
+    <div class="sec-head"><h2>Perspectiva climatológica</h2></div>
+    <p class="lead">Cada año, superpuesto sobre el ciclo estacional de la playa del Sardinero y La Magdalena entre 1970 y 1978. Pulsa un año en la leyenda para ocultarlo.</p>
+    <div class="chart-title">
+      <span>Temperatura por época del año</span><span class="u">°C</span>
+      <span class="lg" id="climLegend"></span>
+    </div>
+    <div class="chart" id="chartClim"></div>
+  </section>
 
-    <!-- ═══════════════ CRÓNICAS ═══════════════ -->
-    <section id="cronicas" class="content-section section-light">
-        <div class="container">
-            <h2 class="section-title">Crónicas</h2>
-            <p class="section-lead">Historias contadas con datos del mar.</p>
-            <div class="cards-grid">
-                <div class="card">
-                    <h3><a href="cronicas/8junio/8junio.html">Día Mundial de los Océanos</a></h3>
-                    <p>El 8 de junio medimos la temperatura de forma sincronizada a lo largo de la entrada de la bahía de Santander.</p>
-                </div>
-                <div class="card">
-                    <h3><a href="cronicas/afloramiento_2025/index.html">Espirales del Verano</a></h3>
-                    <p>En agosto de 2025, un viento del este sostenido enfrió bruscamente la costa cantábrica. Una historia contada con datos de satélite y temperatura superficial.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+  <!-- ═══════════════ CRÓNICAS ═══════════════ -->
+  <section id="cronicas" class="sec">
+    <div class="sec-head"><h2>Crónicas</h2></div>
+    <p class="lead">Historias contadas con datos del mar.</p>
+    <div class="cols">
+      <a class="col story" href="cronicas/8junio/8junio.html">
+        <span class="kicker">8 de junio</span>
+        <h3>Día Mundial de los Océanos</h3>
+        <p>El 8 de junio medimos la temperatura de forma sincronizada a lo largo de la entrada de la bahía de Santander.</p>
+      </a>
+      <a class="col story" href="cronicas/afloramiento_2025/index.html">
+        <span class="kicker">Agosto de 2025</span>
+        <h3>Espirales del verano</h3>
+        <p>Un viento del este sostenido enfrió bruscamente la costa cantábrica. Una historia contada con datos de satélite y temperatura superficial.</p>
+      </a>
+    </div>
+  </section>
 
-    <!-- ═══════════════ ENTIDADES ═══════════════ -->
-    <section id="entidades" class="content-section section-dark">
-        <div class="container">
-            <h2 class="section-title">Entidades Participantes</h2>
-            <p class="section-lead">El proyecto es posible gracias a la colaboración de escuelas y entidades como:</p>
-            <ul class="institutions-list">
-                <li><a href="https://miguelbravo.es/" target="_blank" rel="noopener">Colegio Miguel Bravo A.A. La Salle</a></li>
-                <li><a href="https://www.escolapios-santander.org/" target="_blank" rel="noopener">Colegio Calasanz</a></li>
-                <li><a href="https://www.ieo-santander.net/" target="_blank" rel="noopener">Centro Oceanográfico de Santander</a></li>
-            </ul>
-            <p style="margin-top:1.5rem;font-size:0.85rem;color:var(--text-light);text-align:center;">¿Quieres participar? Contáctanos en <a href="mailto:calendario.of.cost@gmail.com" style="color:var(--primary);">calendario.of.cost@gmail.com</a></p>
-        </div>
-    </section>
+  <!-- ═══════════════ ENTIDADES ═══════════════ -->
+  <section id="entidades" class="sec">
+    <div class="sec-head"><h2>Entidades participantes</h2></div>
+    <p class="lead">El proyecto es posible gracias a la colaboración de escuelas y entidades como:</p>
+    <ul class="orgs">
+      <li><a href="https://miguelbravo.es/" target="_blank" rel="noopener">Colegio Miguel Bravo A.A. La Salle</a></li>
+      <li><a href="https://www.escolapios-santander.org/" target="_blank" rel="noopener">Colegio Calasanz</a></li>
+      <li><a href="https://www.ieo-santander.net/" target="_blank" rel="noopener">Centro Oceanográfico de Santander</a></li>
+    </ul>
+    <p class="join">¿Quieres participar? Escríbenos a <a href="mailto:calendario.of.cost@gmail.com">calendario.of.cost@gmail.com</a></p>
+  </section>
 
-    <!-- ═══════════════ FOOTER ═══════════════ -->
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-logos">
-                <img src="assets/logoNexGen.png" alt="Logo NextGen">
-                <img src="assets/logoIEO-CSIC.png" alt="Logo IEO-CSIC">
-            </div>
-            <p class="footer-copy">2025 Poniendo Ojos al Mar</p>
-            <p class="footer-powered"> powered by <a href="https://ignasivalles.github.io" target="_blank">ignasivalles</a> </p>
-        </div>
-    </footer>
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="foot">
+    <div class="foot-logos">
+      <img src="assets/logoNexGen.png" alt="Financiado por la Unión Europea NextGenerationEU · Gobierno de España · Plan de Recuperación, Transformación y Resiliencia">
+      <img src="assets/logoIEO-CSIC.png" alt="CSIC · Instituto Español de Oceanografía">
+    </div>
+    <div class="credits">
+      <p id="updated"></p>
+      <p>Datos de los sensores de ciencia ciudadana procesados por el IEO-CSIC Santander. Referencia histórica: muestreo con cubo en El Sardinero y La Magdalena, 1970–1978. <a href="https://github.com/pom-cost/pom-cost.github.io/tree/main/data" target="_blank" rel="noopener">Descargar los datos</a>.</p>
+      <p>© 2025 Poniendo Ojos al Mar · hecho por <a href="https://ignasivalles.github.io" target="_blank" rel="noopener">ignasivalles</a></p>
+    </div>
+  </footer>
 
-    <script src="assets/main.js"></script>
-    <script src="assets/nav.js"></script>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="assets/charts.js"></script>
+  <script src="assets/main.js"></script>
+  <script src="assets/nav.js"></script>
 </body>
 </html>

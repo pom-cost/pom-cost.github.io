@@ -1,9 +1,15 @@
 import numpy as np
 import pandas as pd
-import holoviews as hv
 from scipy.signal import savgol_filter
-from bokeh.models import HoverTool
-hv.extension('bokeh')
+
+# Plotting helpers (notebooks only) need holoviews/bokeh; data processing does not.
+try:
+    import holoviews as hv
+    from bokeh.models import HoverTool
+    hv.extension('bokeh')
+except ImportError:
+    hv = None
+    HoverTool = None
 
 def detect_water_temp(temp, time, window_size=6, only_water_val=True):
 

@@ -1,72 +1,36 @@
-// nav.js — Navbar scroll shrink, mobile toggle, climatological iframe
+// nav.js — Barra superior: sombra al desplazar, menú móvil y sección activa.
 (function () {
   'use strict';
 
-  const navbar   = document.getElementById('navbar');
-  const toggle   = document.getElementById('navToggle');
-  const navLinks = document.getElementById('navLinks');
+  const bar = document.getElementById('navbar');
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
 
-  // ── Navbar shrink on scroll ──────────────────
-  window.addEventListener('scroll', function () {
-    if (window.scrollY > 60) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
-    }
+  addEventListener('scroll', () => bar.classList.toggle('scrolled', scrollY > 10), { passive: true });
+
+  // menú móvil
+  const setOpen = (open) => {
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.innerHTML = open ? '&times;' : '&#9776;';
+  };
+  toggle.addEventListener('click', () => setOpen(!links.classList.contains('open')));
+  links.addEventListener('click', (e) => { if (e.target.tagName === 'A') setOpen(false); });
+  document.addEventListener('pointerdown', (e) => {
+    if (links.classList.contains('open') && !bar.contains(e.target)) setOpen(false);
   }, { passive: true });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
-  // ── Mobile hamburger toggle ──────────────────
-  toggle.addEventListener('click', function () {
-    navLinks.classList.toggle('open');
-  });
-
-  // Close menu when a link is clicked
-  navLinks.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') {
-      navLinks.classList.remove('open');
-    }
-  });
-
-  // ── Climatological iframe — lazy load on scroll into view ──
-  const climSection = document.getElementById('climatologia');
-  const climIframe  = document.getElementById('climatologicalIframe');
-
-  if (climSection && climIframe) {
-    let loaded = false;
-
-    function loadClimIframe() {
-      if (loaded) return;
-      climIframe.src = 'plots/climatology_plot.html';
-      loaded = true;
-    }
-
-    // Use IntersectionObserver when available; fall back to scroll
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) {
-          loadClimIframe();
-          observer.disconnect();
-        }
-      }, { rootMargin: '200px' });
-      observer.observe(climSection);
-    } else {
-      window.addEventListener('scroll', function onScroll() {
-        const rect = climSection.getBoundingClientRect();
-        if (rect.top < window.innerHeight + 200) {
-          loadClimIframe();
-          window.removeEventListener('scroll', onScroll);
-        }
-      }, { passive: true });
-    }
-
-    // Also reload on resize if needed
-    window.addEventListener('resize', function () {
-      if (!loaded) return;
-      const desired = 'plots/climatology_plot.html';
-      if (climIframe.src !== desired) {
-        climIframe.src = desired;
+  // resalta el enlace de la sección visible
+  const anchors = [...links.querySelectorAll('a[href^="#"]')];
+  const targets = anchors.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window && targets.length) {
+    const obs = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        for (const a of anchors) a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id);
       }
-    }, { passive: true });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    targets.forEach((t) => obs.observe(t));
   }
-
 })();
