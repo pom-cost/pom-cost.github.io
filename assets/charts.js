@@ -10,6 +10,7 @@
 //   bands:  [{ x: [], lo: [], hi: [], fill }],
 //   lines:  [{ x: [], y: [], color, width, dash, opacity }],   // null corta la línea
 //   points: [{ x, y, color, r, stroke }],
+//   labels: [{ x, y, text, color, anchor, dx, dy, bold }],
 //   tip: (point) => [Node...],      // contenido del tooltip del punto más cercano
 // }
 (function () {
@@ -135,7 +136,7 @@
       });
       if (d) plot.appendChild(s('path', {
         d, fill: 'none', stroke: l.color, 'stroke-width': l.width || 2, opacity: l.opacity ?? 1,
-        'stroke-dasharray': l.dash ? '5 4' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+        'stroke-dasharray': l.dash === true ? '5 4' : l.dash || 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
       }));
     }
     const shown = [];
@@ -145,12 +146,21 @@
       const cx = X(p.x), cy = Y(p.y);
       dots.appendChild(s('circle', {
         cx: cx.toFixed(1), cy: cy.toFixed(1), r: p.r || 3, fill: p.color,
-        'fill-opacity': p.opacity ?? 0.85, stroke: p.stroke || 'rgba(0,0,0,0.25)', 'stroke-width': 0.6,
+        'fill-opacity': p.opacity ?? 0.85, stroke: p.stroke || 'rgba(0,0,0,0.25)', 'stroke-width': p.sw || 0.6,
       }));
       shown.push({ p, cx, cy });
     }
     plot.appendChild(dots);
     svg.append(plot, axis);
+    for (const lb of sp.labels || []) {
+      if (!inX(lb.x)) continue;
+      const tx = s('text', {
+        x: X(lb.x) + (lb.dx || 0), y: Y(lb.y) + (lb.dy || 0), class: 'lbl',
+        'text-anchor': lb.anchor || 'middle', fill: lb.color || 'currentColor', 'font-weight': lb.bold ? 700 : 400,
+      });
+      tx.textContent = lb.text;
+      svg.appendChild(tx);
+    }
 
     const hl = s('circle', { class: 'hl', r: 6, visibility: 'hidden' });
     svg.appendChild(hl);
