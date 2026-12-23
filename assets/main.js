@@ -17,7 +17,6 @@
   // las horas del CSV se muestran tal cual: se leen y se formatean en UTC
   const parseT = (str) => Date.parse(str.length === 10 ? str : str + 'Z');
   const fDate = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
-  const fLong = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'long' });
   const fMonthYear = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', month: 'short', year: 'numeric' });
   const fDateTime = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -59,14 +58,9 @@
     return r;
   };
 
-  // ---------------- hero y bloque "ahora" ----------------
+  // ---------------- bloque "ahora" ----------------
   function renderNow(S) {
     const t = parseT(S.last_date);
-    const words = $('#heroWords');
-    words.replaceChildren(
-      document.createTextNode(`El ${fLong.format(t)} el agua estaba a `), h('b', null, `${num(S.last_temp)} °C`),
-      document.createTextNode(', '), h('b', null, `${num(Math.abs(S.last_anom))} °C ${S.last_anom >= 0 ? 'más' : 'menos'}`),
-      document.createTextNode(' que en los años 70 por esas fechas.'));
 
     const blk = (title, big, unit, sec, extra) => {
       const b = h('div', 'blk');

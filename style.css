@@ -46,10 +46,7 @@ img { max-width: 100%; height: auto; display: block; }
 .hero-sky .hero-inner { width: 100%; padding-bottom: 22px; }
 .hero-title { font-weight: 800; font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -1px; line-height: 1.05; }
 .hero-subtitle { font-size: clamp(0.95rem, 1.8vw, 1.15rem); font-weight: 600; opacity: 0.92; margin-top: 6px; }
-.hero-sea { background: linear-gradient(rgba(0, 20, 40, 0.1), rgba(0, 20, 40, 0.35)), url("assets/bottom_image.jpeg") center top / cover #1f4e79; border-top: 1px solid rgba(255, 255, 255, 0.35); }
-.hero-sea .hero-inner { padding-top: 20px; padding-bottom: 22px; }
-.hero-words { font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 300; line-height: 1.3; max-width: 46ch; }
-.hero-words b { font-weight: 700; }
+.hero-sea { height: clamp(44px, 6vw, 80px); background: url("assets/bottom_image.jpeg") center top / cover #1f4e79; border-top: 1px solid rgba(255, 255, 255, 0.35); }
 
 /* ---------- ahora ---------- */
 .now { max-width: var(--w); margin: 0 auto; padding: 26px 24px 26px; display: grid; grid-template-columns: repeat(4, 1fr); min-height: 156px; }
