@@ -162,12 +162,19 @@ def extract_lat_lon_temp_time(file_path):
         lines = file.readlines()
 
     # Extract latitude and longitude from metadata
+    # 'NA' when the phone that downloaded the sensor had no GPS fix
+    def _coord(line):
+        try:
+            return float(line.split(',')[1].strip())
+        except ValueError:
+            return np.nan
+
     lat, long = None, None
     for line in lines:
         if line.startswith('lat'):
-            lat = float(line.split(',')[1].strip())
+            lat = _coord(line)
         if line.startswith('long'):
-            long = float(line.split(',')[1].strip())
+            long = _coord(line)
 
     # Find the line index where actual data starts
     data_start_idx = next((idx for idx, line in enumerate(lines) if line.strip().startswith('time,temp')), None)

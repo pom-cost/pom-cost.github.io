@@ -11,8 +11,8 @@ Contents of pom.json:
     summary   latest measurement, anomaly, historical reference, counts
     obs       every observation (map and charts): time, temp, anomaly, month axis, lat, lon, in_box
     trend     smoothed daily curve of the time series (since 2025)
-    clim      1970–78 Sardinero + Magdalena monthly climatology (P10, P25, P50, P75, P90)
-              on the month axis used by fractional_time
+    clim      1970–78 Sardinero + Magdalena daily climatology (P10, P25, P50, P75, P90),
+              by day of year (365-day calendar) and on the month axis of fractional_time
     years     smoothed curve per year (2025 onwards) on the same month axis
     stations  fixed stations shown on the map (series for the popups)
 """
@@ -25,11 +25,14 @@ import numpy as np
 import pandas as pd
 from scipy.interpolate import UnivariateSpline
 
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from climatology import load_historical, daily_climatology, day365
+
 ROOT     = pathlib.Path(__file__).parent.parent
 DATA     = ROOT / 'data' / 'individual_data.csv'
 DATA_XLS = ROOT / 'data' / 'muestreoCubo1970_78.xlsx'
 MB_CSV   = ROOT / 'data' / 'miguel_bravo.csv'
-IEO_CSV  = ROOT / 'data' / 'IEO_station.csv'
 OUT      = ROOT / 'data' / 'web' / 'pom.json'
 
 # Observations inside this box are used in the charts (Santander coast)
@@ -72,36 +75,14 @@ def load_obs():
     return df
 
 
-def load_historical():
-    df = pd.read_excel(DATA_XLS).rename(columns={
-        'Numero estacion': 'station', 'año': 'year', 'mes': 'month', 'dia': 'day',
-        'temperatura agua': 'temp',
-    })
-    df['Date'] = pd.to_datetime(df[['year', 'month', 'day']])
-    return df.dropna(subset=['temp'])
-
-
 def climatology(hist):
-    """Monthly percentiles of 1970–78, on a fine month axis (0 = 1 Jan … 12 = 31 Dec).
-
-    Same convention as process_all.py (the month's value sits at fractional_time = month - 1,
-    clamped after December), so the median here is exactly the reference used for
-    Temperature_Anomaly in individual_data.csv. The bands are lightly smoothed.
-    """
-    g = hist.groupby('month')['temp']
-    x_m = np.arange(12)
-    x = np.round(np.linspace(0, 12, 121), 2)
-    out = {'x': x.tolist()}
-    kernel = np.ones(5) / 5
-    for k, q in (('p10', .10), ('p25', .25), ('p50', .50), ('p75', .75), ('p90', .90)):
-        vals = g.quantile(q).values
-        if k == 'p50':
-            v = np.interp(x, x_m, vals)      # exactly the anomaly reference
-        else:
-            # bands only: wrap December → January so there is no step at New Year
-            v = np.interp(x, np.append(x_m, 12), np.append(vals, vals[0]))
-            v = np.convolve(np.concatenate([v[-3:-1], v, v[1:3]]), kernel, 'valid')
-        out[k] = [r(z) for z in v]
+    """Daily 1970–78 percentiles (see climatology.py) plus the month axis of each day."""
+    clim = daily_climatology(hist)
+    dates = pd.Timestamp('2001-01-01') + pd.to_timedelta(clim.index - 1, unit='D')  # 365-day year
+    x = (dates.month - 1) + (dates.day - 1) / dates.days_in_month
+    out = {'doy': clim.index.tolist(), 'x': [r(v, 3) for v in x]}
+    for k in clim.columns:
+        out[k] = [r(v) for v in clim[k]]
     return out
 
 
@@ -135,7 +116,7 @@ def series(df, date_col, val_col):
     }
 
 
-def stations(hist):
+def stations(hist, obs):
     out = []
     for sid, name, lat, lon in (('sardinero', 'El Sardinero', 43.4756, -3.7847),
                                 ('magdalena', 'La Magdalena', 43.4704, -3.7653)):
@@ -146,10 +127,13 @@ def stations(hist):
         mb = pd.read_csv(MB_CSV, parse_dates=['Date'])
         out.append({'id': 'miguel', 'name': 'Colegio Miguel Bravo', 'lat': 43.4508, 'lon': -3.8215,
                     'note': 'Sensor del colegio', **series(mb, 'Date', 'Temperature')})
-    if IEO_CSV.exists():
-        ieo = pd.read_csv(IEO_CSV, parse_dates=['Date'])
+    # IEO: sensors IEO1/IEO2 downloaded next to the Centro Oceanográfico (< 1 km)
+    if 'sensor' in obs:
+        lat0, lon0 = 43.4645, -3.7805
+        near = ((obs['Latitude'] - lat0) * 111) ** 2 + ((obs['Longitude'] - lon0) * 81) ** 2 < 1
+        ieo = obs[obs['sensor'].str.match(r'IEO[12]-', na=False) & near]
         out.append({'id': 'ieo', 'name': 'Centro Oceanográfico de Santander', 'lat': 43.4634, 'lon': -3.7827,
-                    'note': 'Medidas en el pantalán del IEO', **series(ieo, 'Date', 'Temperature')})
+                    'note': 'Sensores IEO1 e IEO2', **series(ieo, 'Date', 'Temperature')})
     return out
 
 
@@ -157,14 +141,14 @@ def summary(obs, clim):
     df = obs[obs['in_box']]
     last_day = df['Date'].dt.date.max()
     last = df[df['Date'].dt.date == last_day]
-    ft = last['fractional_time'].mean()
+    i = day365([pd.Timestamp(last_day)])[0] - 1
     return {
         'last_date': last_day.isoformat(),
         'last_temp': r(last['Temperature'].mean(), 1),
         'last_anom': r(last['Temperature_Anomaly'].mean(), 1),
         'last_clim': r(last['climatology_temp'].mean(), 1),
-        'clim_p10': r(np.interp(ft, clim['x'], clim['p10'])),
-        'clim_p90': r(np.interp(ft, clim['x'], clim['p90'])),
+        'clim_p10': clim['p10'][i],
+        'clim_p90': clim['p90'][i],
         'n_obs': int(len(df)),
         'first_date': df['Date'].min().date().isoformat(),
     }
@@ -172,7 +156,7 @@ def summary(obs, clim):
 
 def main():
     obs = load_obs()
-    hist = load_historical()
+    hist = load_historical(DATA_XLS)
     clim = climatology(hist)
 
     data = {
@@ -190,7 +174,7 @@ def main():
         'trend': trend(obs),
         'clim': clim,
         'years': year_curves(obs),
-        'stations': stations(hist),
+        'stations': stations(hist, obs),
     }
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

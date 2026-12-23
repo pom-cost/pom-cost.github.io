@@ -93,7 +93,7 @@
     $('#now').replaceChildren(
       blk('Última medición', num(S.last_temp), '°C', sec(fDate.format(t)), gauge),
       anomBlk,
-      blk('Referencia histórica', num(S.last_clim), '°C', sec(`mediana de ${MONTHS_LONG[new Date(t).getUTCMonth()]}`, '1970–78')),
+      blk('Referencia histórica', num(S.last_clim), '°C', sec('mediana 1970–78', 'para esa fecha')),
       blk('Observaciones', S.n_obs.toLocaleString('es-ES'), null, sec(`desde ${fMonthYear.format(parseT(S.first_date))}`)),
     );
   }

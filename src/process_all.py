@@ -11,6 +11,7 @@ What it does:
     1. Reads every CSV in data/raw/ (EnvLogger format)
     2. Applies the minimum-variance algorithm to extract the water temperature
     3. Computes fractional_time, climatology_temp, Temperature_Anomaly
+       (reference: 1970–78 daily climatology, see climatology.py)
     4. Saves results to data/individual_data.csv
 """
 
@@ -25,22 +26,12 @@ import pandas as pd
 # Make sure data_functions is importable from src/
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from data_functions import get_data_from_temp_sensors
+from climatology import load_historical, daily_climatology, reference
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 ROOT     = pathlib.Path(__file__).parent.parent
 DATA_XLS = ROOT / 'data' / 'muestreoCubo1970_78.xlsx'
 OUT_CSV  = ROOT / 'data' / 'individual_data.csv'
-
-
-def load_climatology():
-    """Monthly median temperatures from the Sardinero 1970–1978 reference."""
-    df = pd.read_excel(DATA_XLS)
-    df = df.rename(columns={
-        'año': 'year', 'mes': 'month', 'dia': 'day', 'temperatura agua': 'temperatura'
-    })
-    clim = df.groupby('month')['temperatura'].median().reset_index()
-    clim['fractional_time'] = clim['month'] - 1  # 0 = Jan, 11 = Dec
-    return clim
 
 
 def process_raw_files(raw_dir):
@@ -59,6 +50,8 @@ def process_raw_files(raw_dir):
                 print(f"  ⚠ No valid water temperature found, skipping: {name}")
                 skipped += 1
                 continue
+            # sensor id = file name without the download timestamp
+            df['sensor'] = name.rsplit('-', 1)[0]
             rows.append(df)
         except Exception as e:
             print(f"  ✗ Error processing {name}: {e}")
@@ -75,19 +68,22 @@ def process_raw_files(raw_dir):
     all_data = all_data.dropna(subset=['Date', 'Temperature'])
     all_data['Temperature'] = all_data['Temperature'].round(2)
 
+    # Files downloaded without a GPS fix have no position ('NA'): keep the row with
+    # empty coordinates rather than guessing one. The web leaves them out of the map
+    # and the charts, which only use positions on the Santander coast.
+    no_pos = all_data['Latitude'].isna() | all_data['Longitude'].isna()
+    if no_pos.any():
+        print(f"No GPS position: {no_pos.sum()} file(s), kept with empty coordinates")
+
     # Fractional time: 0.0 = Jan 1, 11.97 = Dec 31
     all_data['fractional_time'] = (
         all_data['Date'].dt.month - 1 +
         (all_data['Date'].dt.day - 1) / all_data['Date'].dt.days_in_month
     )
 
-    # Interpolate climatology and compute anomaly
-    clim = load_climatology()
-    all_data['climatology_temp'] = np.interp(
-        all_data['fractional_time'],
-        clim['fractional_time'].values,
-        clim['temperatura'].values
-    )
+    # Reference 1970–78 for each date and anomaly
+    clim = daily_climatology(load_historical(DATA_XLS))
+    all_data['climatology_temp'] = reference(all_data['Date'], clim).round(3)
     all_data['Temperature_Anomaly'] = (
         all_data['Temperature'] - all_data['climatology_temp']
     ).round(3)
@@ -115,9 +111,9 @@ def process_raw_files(raw_dir):
 
     print(f"After outlier filter: {len(all_data)} rows (removed {before - len(all_data)})")
 
-    # Final column order (matches existing individual_data.csv)
+    # Final column order ('sensor' = file name without timestamp, e.g. 'IEO1-043C D700 5E03 0D')
     cols = ['Date', 'Latitude', 'Longitude', 'Temperature',
-            'fractional_time', 'Team', 'climatology_temp', 'Temperature_Anomaly']
+            'fractional_time', 'Team', 'climatology_temp', 'Temperature_Anomaly', 'sensor']
     all_data = all_data[cols].sort_values('Date').reset_index(drop=True)
 
     return all_data
