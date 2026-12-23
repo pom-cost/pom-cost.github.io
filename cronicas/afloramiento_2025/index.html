@@ -17,8 +17,8 @@
 .s-block p { font-size: 1.02rem; line-height: 1.75; margin-bottom: 16px; max-width: 70ch; }
 .s-block p strong { font-weight: 700; }
 
-.text-cols { columns: 2 340px; column-gap: 44px; margin-bottom: 20px; }
-.s-block .text-cols p { max-width: none; break-inside: avoid-column; }
+.wide { margin-bottom: 20px; }
+.s-block .wide p { max-width: none; }
 .two-col { display: grid; grid-template-columns: 1fr 1.5fr; gap: 44px; align-items: start; }
 .closing-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 44px; align-items: start; }
 
@@ -99,21 +99,10 @@
     <div class="s-inner">
         <div class="s-label">02 &mdash; Los datos</div>
         <h2>Índice de afloramiento, lo que los satélites mostraron y nuestros ojos al mar vieron.</h2>
-        <div class="text-cols">
-            <p>
-                El panel superior muestra la velocidad del viento sobre la caja costera cantábrica, con la componente del este coloreada.
-                Se ve claramente cómo el viento del este toma protagonismo desde finales de julio hasta mediados de agosto.
-            </p>
-            <p>
-                El panel central muestra el Índice de Afloramiento Costero (CUI, por sus siglas en inglés): se trata de la diferencia entre la temperatura superficial a mar abierto del Cantábrico y la temperatura en la franja costera, obtenida de datos de satélite.
-                El índice cruza el cero alrededor del 7 de agosto (señal de que el afloramiento ya está activo) y se mantiene positivo el resto del mes. El enfriamiento costero llega con un retraso de 4 a 5 días respecto al viento, siguiendo la inercia térmica del océano. El satélite registra un mínimo de temperatura costera de <strong>20,3&thinsp;°C</strong> hacia el 19 de agosto.
-            </p>
-            <p>
-                El panel inferior muestra los datos de nuestros sensores en el agua. Las temperaturas se mantienen por debajo de 20&thinsp;°C y tocan los <strong>17,4&thinsp;°C</strong> el 13 de agosto —casi 3&thinsp;°C menos de lo que el satélite registraba al mismo tiempo. Por lo tanto, los dos mínimos no coinciden ni en tiempo ni en magnitud, ¿porqué?.
-            </p>
-            <p>
-                La razón es que los datos satelitales que obtenemos no dejande ser un promedio espacial de resolución limitada. Combina señal de múltiples píxeles y aplica un promedio, lo que funciona bien en aguas abiertas pero subestima los gradientes intensos que se forman en la franja costera durante el afloramiento. Las aguas más frías afloran justo en la primera línea de costa, donde el satélite no llega a medir y mezcla esa señal fría con agua más cálida del entorno alejada de la costa y sistemáticamente más cálida que la realidad que siente cualquier turista que se meta en el agua. De allí la importancia de medir a pie de playa.
-            </p>
+        <div class="wide">
+            <p>La gráfica tiene tres paneles. Arriba, el viento sobre la costa cantábrica: su componente del este (en color) domina desde finales de julio hasta mediados de agosto. En el centro, el Índice de Afloramiento Costero (CUI), la diferencia de temperatura entre el mar abierto y la franja costera según el satélite: cruza el cero hacia el 7 de agosto, cuando el afloramiento se activa, y sigue positivo el resto del mes, con 4 a 5 días de retraso respecto al viento por la inercia térmica del océano.</p>
+            <p>Abajo, nuestros sensores: el agua tocó los <strong>17,4&thinsp;°C</strong> el 13 de agosto, casi 3&thinsp;°C menos que el mínimo costero del satélite (<strong>20,3&thinsp;°C</strong>, hacia el 19 de agosto). ¿Por qué no coinciden?</p>
+            <p>Porque cada píxel del satélite promedia varios kilómetros de mar. En aguas abiertas funciona bien, pero durante un afloramiento el agua más fría sube justo en la primera línea de costa, y el satélite la mezcla con el agua más cálida de mar adentro. Por eso es importante medir a pie de playa.</p>
         </div>
         <div class="frame">
             <iframe id="chartFrame"
